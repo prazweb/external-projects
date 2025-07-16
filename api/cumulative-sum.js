@@ -1,9 +1,11 @@
+// pages/api/cumulative-sum.js
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Use POST method' });
   }
 
-  const { numbers } = req.body;
+  const { numbers, takeLast } = req.body;
 
   if (!Array.isArray(numbers)) {
     return res.status(400).json({ error: 'Body must have numbers: []' });
@@ -21,7 +23,14 @@ export default async function handler(req, res) {
       result.push(runningTotal);
     });
 
-    return res.status(200).json({ result });
+    let finalResult = result;
+
+    // If takeLast is specified and valid, slice it
+    if (typeof takeLast === 'number' && takeLast > 0) {
+      finalResult = result.slice(-takeLast);
+    }
+
+    return res.status(200).json({ result: finalResult });
 
   } catch (err) {
     console.error(err);
