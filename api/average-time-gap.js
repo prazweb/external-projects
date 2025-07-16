@@ -44,10 +44,13 @@ export default async function handler(req, res) {
     const m = Math.floor((avgGapHours - h) * 60);
     const s = Math.round((((avgGapHours - h) * 60) - m) * 60);
 
-    let humanReadable = '';
-    if (h > 0) humanReadable += `${h} hr${h > 1 ? 's' : ''} `;
-    if (m > 0) humanReadable += `${m} min${m > 1 ? 's' : ''} `;
-    if (s > 0) humanReadable += `${s} sec${s > 1 ? 's' : ''}`;
+    const parts = [];
+    if (h > 0) parts.push(`${h} hr${h > 1 ? 's' : ''}`);
+    if (m > 0) parts.push(`${m} min${m > 1 ? 's' : ''}`);
+    if (s > 0) parts.push(`${s} sec${s > 1 ? 's' : ''}`);
+
+    let humanReadable = parts.slice(0, 2).join(' ');
+    if (parts.length > 2) humanReadable += ' +';
 
     humanReadable = humanReadable.trim() || '0 sec';
 
