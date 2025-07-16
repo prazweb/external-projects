@@ -12,7 +12,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const result = [];
+    const fullResult = [];
     let runningTotal = 0;
 
     numbers.forEach(num => {
@@ -20,17 +20,19 @@ export default async function handler(req, res) {
         throw new Error(`Invalid number: ${num}`);
       }
       runningTotal += num;
-      result.push(runningTotal);
+      fullResult.push(runningTotal);
     });
 
-    let finalResult = result;
+    let lastResult = fullResult;
 
-    // If takeLast is specified and valid, slice it
     if (typeof takeLast === 'number' && takeLast > 0) {
-      finalResult = result.slice(-takeLast);
+      lastResult = fullResult.slice(-takeLast);
     }
 
-    return res.status(200).json({ result: finalResult });
+    return res.status(200).json({
+      fullResult,
+      lastResult
+    });
 
   } catch (err) {
     console.error(err);
