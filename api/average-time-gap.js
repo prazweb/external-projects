@@ -13,7 +13,17 @@ export default async function handler(req, res) {
 
   try {
     if (timestamps.length < 2) {
-      return res.status(400).json({ error: 'At least two timestamps are required.' });
+      return res.status(200).json({
+        averageGap: {
+          milliseconds: 0,
+          seconds: 0,
+          minutes: 0,
+          hours: 0,
+          humanReadable: '0 sec'
+        },
+        totalGaps: 0,
+        gaps: []
+      });
     }
 
     // ✅ 1. Sort ascending
@@ -39,7 +49,7 @@ export default async function handler(req, res) {
     const avgGapMin = avgGapSec / 60;
     const avgGapHours = avgGapMin / 60;
 
-    // ✅ 4. Human readable string
+    // ✅ 4. Human readable string (max 2 parts)
     const h = Math.floor(avgGapHours);
     const m = Math.floor((avgGapHours - h) * 60);
     const s = Math.round((((avgGapHours - h) * 60) - m) * 60);
