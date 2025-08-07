@@ -12,10 +12,10 @@ export default async function handler(req, res) {
   }
 
   try {
-    // Get user's locale (not really needed here, but kept if useful later)
+    // Get locale from Accept-Language header
     const locale = req.headers['accept-language']?.split(',')[0] || 'en-US';
 
-    // Guess the server timezone or fallback
+    // Try to get the server's timezone, fallback to UTC
     let timezone;
     try {
       timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -23,37 +23,35 @@ export default async function handler(req, res) {
       timezone = 'UTC';
     }
 
-    // Initialize hour buckets from 00 to 23
+    // Initialize hour buckets (00–23) to 0
     const hourCounts = {};
     for (let i = 0; i < 24; i++) {
       hourCounts[i.toString().padStart(2, '0')] = 0;
     }
 
-    // Only process if timestamps are non-empty
-    if (timestamps.length > 0) {
-      timestamps.forEach(ms => {
-        const date = new Date(ms);
-        if (isNaN(date.getTime())) {
-          throw new Error(`Invalid timestamp: ${ms}`);
-        }
+    // Process each timestamp
+    timestamps.forEach(ms => {
+      const date = new Date(ms);
+      if (isNaN(date.getTime())) {
+        throw new Error(`Invalid timestamp: ${ms}`);
+      }
 
-        const formatter = new Intl.DateTimeFormat(locale, {
-          hour: '2-digit',
-          hour12: false,
-          timeZone: timezone
-        });
-
-        const parts = formatter.formatToParts(date);
-        const hourPart = parts.find(p => p.type === 'hour');
-        const hour = hourPart?.value;
-
-        if (hour !== undefined && hourCounts.hasOwnProperty(hour)) {
-          hourCounts[hour]++;
-        }
+      const formatter = new Intl.DateTimeFormat(locale, {
+        hour: '2-digit',
+        hour12: false,
+        timeZone: timezone
       });
-    }
 
-    // Return in sorted hour order
+      const parts = formatter.formatToParts(date);
+      const hourPart = parts.find(p => p.type === 'hour');
+      const hour = hourPart?.value?.padStart(2, '0'); // ✅ ensure hour is 2-digit
+
+      if (hour !== undefined && hourCounts.hasOwnProperty(hour)) {
+        hourCounts[hour]++;
+      }
+    });
+
+    // Convert the object into a sorted array of { time, count }
     const result = Object.entries(hourCounts)
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([time, count]) => ({ time, count }));
